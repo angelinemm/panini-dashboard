@@ -1,14 +1,6 @@
 import RankingList from "./RankingList.jsx";
 import { uiText } from "./ui-text.js";
-
-const countryFlags = {
-  AUS: "🇦🇺", AUT: "🇦🇹", BEL: "🇧🇪", BRA: "🇧🇷", CAN: "🇨🇦",
-  COL: "🇨🇴", CZE: "🇨🇿", DEN: "🇩🇰", ECU: "🇪🇨", ERI: "🇪🇷",
-  ESP: "🇪🇸", FRA: "🇫🇷", GBR: "🇬🇧", GER: "🇩🇪", HUN: "🇭🇺",
-  IRL: "🇮🇪", ITA: "🇮🇹", KAZ: "🇰🇿", LVA: "🇱🇻",
-  MEX: "🇲🇽", MRI: "🇲🇺", NED: "🇳🇱", NOR: "🇳🇴", NZL: "🇳🇿",
-  POL: "🇵🇱", POR: "🇵🇹", SUI: "🇨🇭", SVN: "🇸🇮", USA: "🇺🇸",
-};
+import { getCountryFlag } from "./country-utils.js";
 
 export default function CountryRanking({ countries, onOpenCountry }) {
   if (countries.length === 0) {
@@ -28,7 +20,7 @@ export default function CountryRanking({ countries, onOpenCountry }) {
               <li className="country-row" key={country}>
                 <span className="country-row__rank">{index + 1}</span>
                 <span className="country-row__flag" aria-hidden="true">
-                  {countryFlags[country] ?? "🌍"}
+                  {getCountryFlag(country) || "🌍"}
                 </span>
                 <strong>
                   <a
