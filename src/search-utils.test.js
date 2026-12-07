@@ -30,6 +30,34 @@ describe("searchStickersByName", () => {
     expect(searchStickersByName(albums, "  ")).toEqual([]);
   });
 
+  const favouriteAlbums = [
+    {
+      id: "tdf-2026",
+      stickers: [
+        { Name: "Tadej Pogačar", "Fav?": "★" },
+        { Name: "Jonas Vingegaard" },
+        { Name: "Stage 1", "Fav?": "★" },
+        { Name: " ", "Fav?": "★" },
+      ],
+    },
+    { id: "tdf-2025", stickers: [{ Name: "Tadej Pogačar" }] },
+  ];
+
+  it("lists all named favourites with a blank query and retains their album appearances", () => {
+    const results = searchStickersByName(favouriteAlbums, "  ", { favouritesOnly: true });
+
+    expect(results.map(({ name }) => name)).toEqual(["Tadej Pogačar", "Stage 1"]);
+    expect(results[0].occurrences).toHaveLength(2);
+  });
+
+  it("narrows favourites by name and excludes matches that are not favourites", () => {
+    expect(searchStickersByName(favouriteAlbums, "POGAC", { favouritesOnly: true })
+      .map(({ name }) => name)).toEqual(["Tadej Pogačar"]);
+    expect(searchStickersByName(favouriteAlbums, "Jonas", { favouritesOnly: true })).toEqual([]);
+    expect(searchStickersByName(albums, "", { favouritesOnly: true })).toEqual([]);
+    expect(searchStickersByName(favouriteAlbums, "Jonas", { favouritesOnly: false })).toHaveLength(1);
+  });
+
   it("puts rider names first, including groups with a later rider occurrence", () => {
     const stickers = [
       { Name: "Alex Special", Type: "Special" },

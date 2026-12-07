@@ -1,3 +1,5 @@
+import { isFavourite } from "./sticker-utils.js";
+
 export const normalizeSearchText = (value) =>
   String(value ?? "")
     .normalize("NFD")
@@ -8,14 +10,15 @@ export const normalizeSearchText = (value) =>
 export const isRiderSticker = (sticker) =>
   ["coureur", "coureuse"].includes(normalizeSearchText(sticker.Type));
 
-export const searchStickersByName = (albums, query) => {
+export const searchStickersByName = (albums, query, { favouritesOnly = false } = {}) => {
   const normalizedQuery = normalizeSearchText(query);
 
-  if (!normalizedQuery) return [];
+  if (!normalizedQuery && !favouritesOnly) return [];
 
   const matches = albums.flatMap((album) =>
     album.stickers
       .filter((sticker) =>
+        normalizeSearchText(sticker.Name) !== "" &&
         normalizeSearchText(sticker.Name).includes(normalizedQuery),
       )
       .map((sticker) => ({ album, sticker })),
@@ -27,7 +30,9 @@ export const searchStickersByName = (albums, query) => {
     group.occurrences.push(match);
     groups.set(name, group);
     return groups;
-  }, new Map()).values()].sort((a, b) =>
+  }, new Map()).values()]
+    .filter(({ occurrences }) => !favouritesOnly || occurrences.some(({ sticker }) => isFavourite(sticker)))
+    .sort((a, b) =>
     Number(b.occurrences.some(({ sticker }) => isRiderSticker(sticker))) -
     Number(a.occurrences.some(({ sticker }) => isRiderSticker(sticker))),
   );

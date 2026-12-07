@@ -9,6 +9,7 @@ import { uiText } from "./ui-text.js";
 export default function CollectionSearch({ albums, onOpenAlbum, onOpenCountry, onOpenRider, onOpenTeam, teams }) {
   const [collection, setCollection] = useState([]);
   const [query, setQuery] = useState("");
+  const [favouritesOnly, setFavouritesOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -35,19 +36,20 @@ export default function CollectionSearch({ albums, onOpenAlbum, onOpenCountry, o
   }, [albums]);
 
   const results = useMemo(
-    () => searchStickersByName(collection, query),
-    [collection, query],
+    () => searchStickersByName(collection, query, { favouritesOnly }),
+    [collection, query, favouritesOnly],
   );
   const countryResults = useMemo(
-    () => searchCountries(collection, query, uiText.countries),
-    [collection, query],
+    () => favouritesOnly ? [] : searchCountries(collection, query, uiText.countries),
+    [collection, query, favouritesOnly],
   );
   const teamResults = useMemo(
-    () => searchTeams(collection, teams, query),
-    [collection, query, teams],
+    () => favouritesOnly ? [] : searchTeams(collection, teams, query),
+    [collection, query, teams, favouritesOnly],
   );
   const resultCount = results.length + countryResults.length + teamResults.length;
   const hasQuery = query.trim() !== "";
+  const showResults = hasQuery || favouritesOnly;
 
   if (loading || error) {
     return (
@@ -85,12 +87,23 @@ export default function CollectionSearch({ albums, onOpenAlbum, onOpenCountry, o
         </div>
       </label>
 
+      <div className="search-filters country-detail__filter">
+        <label>
+          <input
+            checked={favouritesOnly}
+            onChange={(event) => setFavouritesOnly(event.target.checked)}
+            type="checkbox"
+          />
+          <span>{uiText.search.favouritesOnly}</span>
+        </label>
+      </div>
+
       <div className="search-results" aria-live="polite">
-        {!hasQuery && <p className="search-empty">{uiText.search.prompt}</p>}
-        {hasQuery && resultCount === 0 && (
-          <p className="search-empty">{uiText.search.noResults(query.trim())}</p>
+        {!showResults && <p className="search-empty">{uiText.search.prompt}</p>}
+        {showResults && resultCount === 0 && (
+          <p className="search-empty">{hasQuery ? uiText.search.noResults(query.trim()) : uiText.search.noFavourites}</p>
         )}
-        {hasQuery && resultCount > 0 && (
+        {showResults && resultCount > 0 && (
           <>
             <p className="search-count">{uiText.search.resultCount(resultCount)}</p>
             <ul className="search-result-list">

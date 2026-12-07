@@ -685,6 +685,7 @@
 .search-field > div { display: flex; align-items: center; gap: 11px; padding: 0 16px; background: #fff; border: 2px solid rgba(13, 43, 60, .2); border-radius: 8px; }
 .search-field > div:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 114, 188, .16); }
 .search-field input { width: 100%; padding: 15px 0; color: var(--ink); background: transparent; border: 0; outline: 0; font: inherit; font-size: 1rem; font-weight: 750; text-transform: none; }
+.search-filters { margin-top: 14px; }
 .search-results { margin-top: 25px; }
 .search-empty { padding: 30px; color: var(--muted); border: 1px dashed rgba(13, 43, 60, .25); border-radius: 8px; text-align: center; font-weight: 750; }
 .search-count { margin-bottom: 10px; color: var(--muted); font-size: .78rem; font-weight: 850; text-transform: uppercase; }
